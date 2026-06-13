@@ -1,0 +1,31 @@
+-- God Mode Script
+local Players = game:GetService("Players")
+local player = Players.LocalPlayer
+
+local function enableGodMode()
+    local character = player.Character
+    if not character then return end
+    
+    local humanoid = character:FindFirstChildOfClass("Humanoid")
+    if humanoid then
+        -- Keep health at max
+        humanoid.Health = humanoid.MaxHealth
+        
+        -- Automatically reset health if it drops
+        humanoid.HealthChanged:Connect(function()
+            if humanoid.Health < humanoid.MaxHealth then
+                humanoid.Health = humanoid.MaxHealth
+            end
+        end)
+    end
+end
+
+-- Re-apply when character respawns
+player.CharacterAdded:Connect(function(character)
+    task.wait(1) -- Wait for character to fully load
+    enableGodMode()
+end)
+
+-- Initial run
+enableGodMode()
+
